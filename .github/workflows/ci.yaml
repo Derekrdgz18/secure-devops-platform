@@ -82,3 +82,5 @@ jobs:
           name: trivy-security-report
           path: trivy-results.json
           retention-days: 14
+      - name: Enforce container security gate
+        run: python scripts/security_gate.py trivy-results.json secure-devops-platform:ci
