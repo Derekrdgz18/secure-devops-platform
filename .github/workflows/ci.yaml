@@ -41,8 +41,25 @@ jobs:
         with:
           version: 'v0.77.0'
           image-ref: 'secure-devops-platform:ci'
-          format: 'table'
+          format: 'json'
+          output: 'trivy-results.json'
           scanners: 'vuln'
           severity: 'HIGH,CRITICAL'
           ignore-unfixed: false
           exit-code: '0'
+      - name: Generate vulnerability summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          with open("trivy-results.json") as f:
+              report = json.load(f)
+
+          vulnerabilities = [
+              v for result in report.get("Results", [])
+              for v in result.get("Vulnerabilities", [])
+          ]
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("## Container Security Scan\n\n") 
