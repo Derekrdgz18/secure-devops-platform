@@ -43,4 +43,25 @@ Testing identified a limitation in the local Kubernetes
 environment: cross-namespace traffic remained accessible.
 
 NetworkPolicy enforcement requires a compatible CNI.
-Further validation using Calico or Cilium is planned.
+Further validation using Calico or Cilium is planned## Container Vulnerability Triage
+
+The initial Trivy scan identified 49 HIGH and 0 CRITICAL
+vulnerability findings.
+
+- 48 findings involved Debian operating system packages
+  with no fixed versions reported.
+- One finding involved setuptools (CVE-2025-47273).
+
+### Setuptools False Positive Investigation
+
+Local container inspection confirmed that pip 26.3 contains
+SBOM metadata referencing setuptools 70.3.0.
+
+However, the full setuptools package and the affected
+package_index.py file were not found in the inspected image.
+
+The finding is assessed as not affected for this image
+based on the available evidence.
+
+This assessment must be revalidated when the image changes.
+Remaining vulnerabilities require continued monitoring.
