@@ -58,8 +58,27 @@ jobs:
 
           vulnerabilities = [
               v for result in report.get("Results", [])
-              for v in result.get("Vulnerabilities", [])
+              for v in (result.get("Vulnerabilities") or [])
           ]
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write("## Container Security Scan\n\n") 
+              f.write("## Container Security Scan\n\n")
+
+              for severity in ["CRITICAL", "HIGH"]:
+                  count = sum(v["Severity"] == severity for v in vulnerabilities)
+                  f.write(f"- **{severity}:** {count}\n")
+
+              f.write("\n| Package | CVE | Severity | Installed | Fixed version |\n")
+              f.write("|---|---|---|---|---|\n")
+
+              for v in vulnerabilities:
+                  fixed = v.get("FixedVersion") or "Unavailable"
+                  f.write(f"| {v['PkgName']} | {v['VulnerabilityID']} | {v['Severity']} | {v['InstalledVersion']} | {fixed} |\n")
+          PY
+
+      - name: Upload vulnerability report
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-security-report
+          path: trivy-results.json
+          retention-days: 14
