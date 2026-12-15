@@ -97,3 +97,49 @@ jobs:
           if-no-files-found: error
       - name: Enforce container security gate
         run: python scripts/security_gate.py trivy-results.json secure-devops-platform:ci
+      - name: Export approved Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save -o approved-image.tar secure-devops-platform:ci
+
+      - name: Upload approved Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: approved-container-image
+          path: approved-image.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  publish-image:
+    needs: test-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download approved Docker image
+        uses: actions/download-artifact@v8
+        with:
+          name: approved-container-image
+
+      - name: Load approved Docker image
+        run: docker load -i approved-image.tar
+
+      - name: Publish image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+
+          docker tag secure-devops-platform:ci "$IMAGE"
+          docker push "$IMAGE"
+
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io
