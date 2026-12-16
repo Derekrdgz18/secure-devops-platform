@@ -143,3 +143,39 @@ jobs:
       - name: Log out of GHCR
         if: always()
         run: docker logout ghcr.io
+  
+  promote-image:
+    needs: publish-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout approved revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Promote approved image to GitOps
+        run: |
+          git fetch origin main
+
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "Newer commit detected. Skipping stale promotion."
+            exit 0
+          fi
+
+          VALUES=helm/secure-devops-platform/values-ghcr.yaml
+
+          sed -i -E "s/^  tag: \"[a-f0-9]{40}\"$/  tag: \"${GITHUB_SHA}\"/" "$VALUES"
+
+          grep -F "  tag: \"$GITHUB_SHA\"" "$VALUES"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "$VALUES"
+          git commit -m "Promote security-approved container image"
+          git push origin HEAD:main
