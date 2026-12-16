@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: secure-devops-lab
+  namespace: argocd
+spec:
+  description: Restricted DevSecOps lab project
+
+  sourceRepos:
+    - git@github.com:Derekrdgz18/secure-devops-platform.git
+
+  destinations:
+    - namespace: secure-devops-gitops
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: networking.k8s.io
+      kind: NetworkPolicy

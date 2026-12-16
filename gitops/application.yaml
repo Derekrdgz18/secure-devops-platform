@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: secure-devops-platform
+  namespace: argocd
+spec:
+  project: secure-devops-lab
+
+  source:
+    repoURL: git@github.com:Derekrdgz18/secure-devops-platform.git
+    targetRevision: main
+    path: helm/secure-devops-platform
+    helm:
+      valueFiles:
+        - values-ghcr.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: secure-devops-gitops
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
