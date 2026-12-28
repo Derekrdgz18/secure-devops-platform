@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: ghcr.io/derekrdgz18/secure-devops-platform
-  tag: "db4b40e053e6d0e90c2448bef7f1c554dba988fe"
+  tag: "0d6278a83d0fa402bbbffa86a0f8f9a3a0033c6e"
   pullPolicy: Always
 
 imagePullSecrets:
