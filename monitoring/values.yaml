@@ -1,0 +1,38 @@
+grafana:
+  enabled: true
+
+  service:
+    type: ClusterIP
+
+  ingress:
+    enabled: false
+
+  persistence:
+    enabled: false
+
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+prometheus:
+  service:
+    type: ClusterIP
+
+  ingress:
+    enabled: false
+
+  prometheusSpec:
+    retention: 1d
+    retentionSize: 1GiB
+
+alertmanager:
+  service:
+    type: ClusterIP
+
+  ingress:
+    enabled: false
+
+prometheus-node-exporter:
+  hostRootFsMount:
+    mountPropagation: None

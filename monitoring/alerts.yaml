@@ -1,0 +1,71 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: secure-devops-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: secure-devops-platform.rules
+      rules:
+        - alert: SecureDevOpsReplicaMismatch
+          expr: |
+            kube_deployment_status_replicas_available{
+              namespace="secure-devops-gitops",
+              deployment="secure-devops-platform"
+            }
+            <
+            kube_deployment_spec_replicas{
+              namespace="secure-devops-gitops",
+              deployment="secure-devops-platform"
+            }
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Application replica mismatch"
+            description: "Available replicas are below desired replicas."
+
+        - alert: SecureDevOpsMetricsTargetDown
+          expr: |
+            up{
+              namespace="secure-devops-gitops",
+              service="secure-devops-service"
+            } == 0
+            or
+            absent(up{
+              namespace="secure-devops-gitops",
+              service="secure-devops-service"
+            })
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Application monitoring target unavailable"
+            description: "An application metrics target is down or no targets are discovered."
+
+        - alert: SecureDevOpsHighServerErrorRate
+          expr: |
+            (
+              (
+                sum(rate(secure_devops_http_requests_total{
+                  namespace="secure-devops-gitops",
+                  status=~"5.."
+                }[5m])) or vector(0)
+              )
+              /
+              sum(rate(secure_devops_http_requests_total{
+                namespace="secure-devops-gitops"
+              }[5m]))
+            ) > 0.05
+            and
+            sum(increase(secure_devops_http_requests_total{
+              namespace="secure-devops-gitops"
+            }[5m])) >= 20
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "High HTTP server error rate"
+            description: "Server errors exceed 5 percent with sufficient request traffic."
