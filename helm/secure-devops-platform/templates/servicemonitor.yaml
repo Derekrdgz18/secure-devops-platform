@@ -1,0 +1,19 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: secure-devops-platform
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: {{ .Values.monitoring.release | quote }}
+spec:
+  jobLabel: app
+  selector:
+    matchLabels:
+      app: secure-devops-platform
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: {{ .Values.monitoring.scrapeInterval | quote }}
+      scrapeTimeout: 10s
+{{- end }}

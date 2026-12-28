@@ -1,4 +1,3 @@
-
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -13,6 +12,15 @@ spec:
   ingress:
     - from:
         - podSelector: {}
+        {{- if .Values.monitoring.enabled }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.monitoring.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+              app.kubernetes.io/instance: {{ .Values.monitoring.prometheusName | quote }}
+        {{- end }}
       ports:
         - protocol: TCP
           port: 8000

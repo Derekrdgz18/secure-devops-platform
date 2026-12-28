@@ -9,3 +9,11 @@ service:
   port: 80
   
 imagePullSecrets: []
+
+
+monitoring:
+  enabled: false
+  release: monitoring
+  namespace: monitoring
+  prometheusName: monitoring-kube-prometheus-prometheus
+  scrapeInterval: 15s
