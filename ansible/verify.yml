@@ -1,0 +1,36 @@
+---
+- name: Verify application security baseline
+  hosts: managed_nodes
+  gather_facts: false
+
+  tasks:
+    - name: Check application account
+      ansible.builtin.getent:
+        database: passwd
+        key: secure-devops
+
+    - name: Check password lock status
+      ansible.builtin.command:
+        argv:
+          - passwd
+          - -S
+          - secure-devops
+      register: account_status
+      changed_when: false
+
+    - name: Check application configuration permissions
+      ansible.builtin.stat:
+        path: /etc/secure-devops/application.env
+      register: app_config
+
+    - name: Assert security requirements
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.getent_passwd['secure-devops'][5] == '/usr/sbin/nologin'
+          - account_status.stdout.split()[1] in ['L', 'LK']
+          - app_config.stat.exists
+          - app_config.stat.mode == '0640'
+          - app_config.stat.pw_name == 'root'
+          - app_config.stat.gr_name == 'secure-devops'
+        success_msg: "Application security baseline verified."
+        fail_msg: "Application security baseline validation failed."

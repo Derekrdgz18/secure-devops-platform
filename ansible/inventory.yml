@@ -1,0 +1,9 @@
+all:
+  children:
+    managed_nodes:
+      hosts:
+        lab_node:
+          ansible_host: secure-devops-ansible-node
+          ansible_connection: community.docker.docker
+          ansible_user: root
+          ansible_python_interpreter: /usr/local/bin/python

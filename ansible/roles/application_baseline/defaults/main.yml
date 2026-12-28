@@ -1,0 +1,6 @@
+---
+app_user: secure-devops
+app_group: secure-devops
+app_port: 8000
+app_environment: development
+app_log_level: INFO

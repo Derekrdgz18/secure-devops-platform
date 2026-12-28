@@ -1,0 +1,9 @@
+---
+collections:
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "90cd245b3acbab4089041f36c5e83dd8081eae4e"
+
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: "5.4.0"

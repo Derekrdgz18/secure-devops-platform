@@ -1,0 +1,47 @@
+---
+- name: Create application group
+  ansible.builtin.group:
+    name: "{{ app_group }}"
+    system: true
+    state: present
+
+- name: Create restricted application account
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    system: true
+    create_home: false
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+    password_lock: true
+    state: present
+
+- name: Create restricted application directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0750'
+  loop:
+    - /opt/secure-devops
+    - /etc/secure-devops
+
+- name: Create application data and log directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0750'
+  loop:
+    - /var/lib/secure-devops
+    - /var/log/secure-devops
+
+- name: Deploy application configuration
+  ansible.builtin.template:
+    src: application.env.j2
+    dest: /etc/secure-devops/application.env
+    owner: root
+    group: "{{ app_group }}"
+    mode: '0640'
